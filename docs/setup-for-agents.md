@@ -69,7 +69,12 @@ by hand as well, or the cards register twice.
   app-specific password), or *Google Calendar*.
 - **Weather:** any `weather.*` entity that supports daily forecasts (Slate
   subscribes with `weather/subscribe_forecast`, type `daily`). Met.no's
-  `weather.forecast_home` exists on most installs.
+  `weather.forecast_home` exists on most installs. Rain shows as the
+  forecast's `precipitation_probability` when present, otherwise its
+  `precipitation` amount in the entity's `precipitation_unit`. Met.no gives
+  only the amount. If the user wants a chance of rain, check their source
+  with the `weather.get_forecasts` action (`type: daily`); in the US, the NWS
+  integration provides one.
 - **Background:** see the `background` options below. For Unsplash, a REST
   sensor whose `picture` is the photo URL works; [setup.md](setup.md#background-photo-optional)
   has an example. Unsplash's free tier allows 50 requests an hour,
@@ -295,8 +300,8 @@ Text roles: `time`, `date`.
 | `entity` | `weather.*` | required | |
 | `show` | `both` \| `current` \| `forecast` | `both` | In the layout, use one card per part |
 | `forecast_days` | integer | `5` | |
-| `current` | list of `feels_like`, `humidity`, `wind`, `precipitation` | `[]` | Extra details beside current conditions, in order |
-| `forecast_precipitation` | boolean | `false` | Precipitation chance under each day |
+| `current` | list of `feels_like`, `humidity`, `wind`, `precipitation` | `[]` | Extra details beside current conditions, in order. `precipitation` is today's chance ("40% rain") or, without one, amount ("0.2 in rain"); left out on dry days |
+| `forecast_precipitation` | boolean | `false` | Chance of rain under each day, or the amount when the source has no chance (Met.no); blank on dry days |
 | `unit` | `F` \| `C` | the entity's | |
 | `animations` | boolean | `true` | Icons also stay still during night dimming and with reduced motion |
 | `sun_entity` | entity ID | `sun.sun` | Switches current-conditions icons to night versions |

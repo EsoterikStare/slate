@@ -67,8 +67,15 @@ that.
 ### Weather
 
 Any `weather.*` entity with a daily forecast works. A new Home Assistant
-install usually has `weather.forecast_home` from Met.no already. Open-Meteo
-is another good free choice, with a longer forecast.
+install usually has `weather.forecast_home` from Met.no already.
+
+To show rain, Slate prefers the *chance* of rain ("40%"). Met.no doesn't
+forecast a chance, only an expected amount, so with Met.no Slate shows the
+amount instead ("0.2 in"), and nothing on dry days. For a chance of rain in
+the US, add the **National Weather Service (NWS)** integration (free, no
+account needed). To see what your source provides, run *Developer tools →
+Actions → `weather.get_forecasts`* with `type: daily`, and look for
+`precipitation_probability` in the result.
 
 ### Background photo (optional)
 
@@ -131,12 +138,13 @@ views:
             - type: custom:slate-weather
               entity: weather.forecast_home
               show: current
-              current: [feels_like, precipitation]
+              current: [feels_like, precipitation]   # "40% rain" (or "0.2 in rain")
           - cards:
               - type: custom:slate-weather
                 entity: weather.forecast_home
                 show: forecast
                 forecast_days: 5
+                forecast_precipitation: true         # rain under each day
             collapsible: true
         bottom:
           type: custom:slate-calendar

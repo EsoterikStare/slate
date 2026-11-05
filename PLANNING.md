@@ -174,6 +174,14 @@ config-template-card) whose styling and portrait scaling couldn't be fixed well.
   `weather/subscribe_forecast` subscription.
 - Configurable: forecast days, °F/°C (defaults to HA's unit), and which current
   conditions to show (e.g. feels-like, humidity, wind, precipitation).
+- **Rain (decided 2026-11-05):** today's detail and the strip show the
+  forecast's chance of rain (`precipitation_probability`). Met.no forecasts
+  no chance, only an amount, so without a chance Slate shows the amount in
+  the entity's `precipitation_unit` (2 decimals for inches, 1 for mm), and
+  nothing when it rounds to 0, so dry days stay quiet
+  (`src/weather/forecast.ts`, `precipitationText`). In the strip a dry day
+  keeps its empty line, so the strip doesn't change height as rain comes
+  and goes. For a real chance in the US, the NWS integration provides one.
 - **Icons (rebuilt 2026-10-26):** Slate's own layered icons
   (`src/icons/art.ts`), redrawn from Meteocons (Bas Milius, MIT; licence
   in `src/icons/METEOCONS-LICENSE.txt`). The Meteocons originals were SMIL

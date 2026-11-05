@@ -135,7 +135,9 @@ text: { event_title: 1.2, event_time: 0.9 }
   `refresh_interval` (minutes).
 - **slate-clock:** `show_seconds`, `show_meridiem`, `show_date`, `date_format`
   (Intl options, e.g. `{ weekday: long, month: long, day: numeric }`).
-- **slate-weather:** `unit` (F/C), `forecast_precipitation`, `animations`,
+- **slate-weather:** `unit` (F/C), `forecast_precipitation` (chance of rain
+  under each day, or the amount for sources like Met.no that have no chance),
+  `animations`,
   `sun_entity` (night icons; default `sun.sun`).
 - **background:** `entity`, or `url` (with `interval` to re-fetch a random-image
   URL), or `urls` + `interval` (minutes) to rotate; `fade_seconds`.

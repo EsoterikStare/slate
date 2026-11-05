@@ -8,7 +8,7 @@ import type { HomeAssistant } from '../ha/types';
 import { roleFontSize, textScaleVars } from '../text-scale';
 import { conditionLabel } from '../weather/conditions';
 import type { ForecastEntry, TempUnit } from '../weather/forecast';
-import { displayTemp, splitForecast } from '../weather/forecast';
+import { displayTemp, precipitationText, splitForecast } from '../weather/forecast';
 import { haDescription } from '../icons/adapters/home-assistant';
 import { resolveIcon } from '../icons/describe';
 import '../icons/weather-icon';
@@ -34,7 +34,7 @@ export interface SlateWeatherConfig {
   unit?: 'F' | 'C';
   /** Extra current-condition details, in order. */
   current?: WeatherDetail[];
-  /** Show precipitation chance under each forecast day. */
+  /** Show the chance of rain (or, without one, the amount) under each forecast day. */
   forecast_precipitation?: boolean;
   animations?: boolean;
   /** Entity whose `below_horizon` state switches current icons to night variants. */
@@ -156,7 +156,7 @@ export class SlateWeather extends LitElement {
 
     return html`<div class="weather" style=${styleMap(this._vars)}>
       ${show !== 'forecast' ? this._renderCurrent(state.state, state.attributes, today, from, to, animated) : nothing}
-      ${show !== 'current' ? this._renderForecast(upcoming, from, to, animated) : nothing}
+      ${show !== 'current' ? this._renderForecast(upcoming, from, to, animated, state.attributes.precipitation_unit as string | undefined) : nothing}
     </div>`;
   }
 
@@ -211,12 +211,14 @@ export class SlateWeather extends LitElement {
               /\s+/g,
               ' ',
             );
-      case 'precipitation':
-        return today?.precipitation_probability === undefined ? '' : `${today.precipitation_probability}% rain`;
+      case 'precipitation': {
+        const rain = precipitationText(today, attrs.precipitation_unit as string | undefined);
+        return rain && `${rain} rain`;
+      }
     }
   }
 
-  private _renderForecast(days: ForecastEntry[], from: TempUnit, to: TempUnit, animated: boolean) {
+  private _renderForecast(days: ForecastEntry[], from: TempUnit, to: TempUnit, animated: boolean, precipUnit?: string) {
     if (this._forecastError) return html`<div class="forecast-error">Forecast unavailable</div>`;
     if (!days.length) return nothing;
     const locale = this.hass?.locale.language ?? 'en';
@@ -233,8 +235,8 @@ export class SlateWeather extends LitElement {
             <span class="hi">${displayTemp(f.temperature, from, to)}</span>
             <span class="lo">${displayTemp(f.templow, from, to)}</span>
           </div>
-          ${this._config!.forecast_precipitation && f.precipitation_probability !== undefined
-            ? html`<div class="day-precip">${f.precipitation_probability}%</div>`
+          ${this._config!.forecast_precipitation
+            ? html`<div class="day-precip">${precipitationText(f, precipUnit)}</div>`
             : nothing}
         </div>`,
       )}
@@ -315,8 +317,11 @@ export class SlateWeather extends LitElement {
       opacity: 0.65;
       margin-left: 0.3em;
     }
+    /* Keeps its line on dry days (empty), so the strip doesn't change
+       height as rain comes and goes. */
     .day-precip {
       ${roleFontSize('forecast_temp', 2.1)}
+      min-height: 1lh;
       opacity: 0.7;
     }
     .missing,

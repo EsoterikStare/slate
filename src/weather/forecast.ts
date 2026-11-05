@@ -44,3 +44,20 @@ export function splitForecast(
       .map((x) => x.f),
   };
 }
+
+/**
+ * Rain for one forecast day: the chance when the provider gives one ("40%"),
+ * otherwise the expected amount in the entity's unit ("0.2 in", "4 mm"), for
+ * providers like Met.no that only forecast an amount. Empty when neither is
+ * known, or when the amount rounds to nothing, so dry days stay quiet.
+ */
+export function precipitationText(f: ForecastEntry | undefined, unit: string | undefined): string {
+  if (f?.precipitation_probability !== undefined && f.precipitation_probability !== null) {
+    return `${Math.round(f.precipitation_probability)}%`;
+  }
+  const amount = f?.precipitation;
+  if (amount === undefined || amount === null || Number.isNaN(amount)) return '';
+  const places = unit === 'in' ? 2 : 1;
+  const rounded = Number(amount.toFixed(places));
+  return rounded > 0 ? `${rounded} ${unit ?? ''}`.trim() : '';
+}

@@ -107,6 +107,24 @@ describe('slate-weather', () => {
     expect(text($('.details'))).toBe('30% humidity');
   });
 
+  it('shows rain as a chance, or as the amount when the provider has no chance (Met.no)', async () => {
+    await mount({ current: ['precipitation'], forecast_precipitation: true, forecast_days: 3 });
+    expect(text($('.details'))).toBe('10% rain');
+    expect($$('.day-precip').map(text)).toEqual(['', '80%', '']);
+
+    el!.remove();
+    const metNo = (d: number, mm: number): ForecastEntry => ({ ...day(d, 'rainy', 60, 50), precipitation: mm });
+    await mount(
+      { current: ['precipitation'], forecast_precipitation: true, forecast_days: 2 },
+      {
+        entities: { 'weather.forecast_home': { ...home, attributes: { ...home.attributes, precipitation_unit: 'in' } } },
+        forecasts: { 'weather.forecast_home': [metNo(18, 0.3), metNo(19, 0), metNo(20, 0.05)] },
+      },
+    );
+    expect(text($('.details'))).toBe('0.3 in rain');
+    expect($$('.day-precip').map(text)).toEqual(['', '0.05 in']);
+  });
+
   it('uses night icons for current conditions after sunset', async () => {
     await mount({}, {
       entities: { 'weather.forecast_home': { ...home, state: 'partlycloudy' }, 'sun.sun': { state: 'below_horizon' } },
