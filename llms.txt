@@ -4,10 +4,13 @@
 
 ## Setting Slate up for a user
 
-- [Setup guide for AI agents](https://github.com/EsoterikStare/slate/blob/main/docs/setup-for-agents.md): procedure, facts to collect, full option reference with defaults, error messages and diagnosis
+- [Setup guide for AI agents](https://github.com/EsoterikStare/slate/blob/main/docs/setup-for-agents.md): ground rules, facts to collect, and the procedure with a check after each step
 - [Setup guide for people](https://github.com/EsoterikStare/slate/blob/main/docs/setup.md): the same steps with Home Assistant UI walkthroughs
+- [Configuration reference](https://github.com/EsoterikStare/slate/blob/main/docs/configuration.md): every option of every card with defaults, and the exact error messages
+- [Troubleshooting](https://github.com/EsoterikStare/slate/blob/main/docs/troubleshooting.md): symptoms and fixes
 
 ## Working on the code
 
+- [Developing](https://github.com/EsoterikStare/slate/blob/main/docs/development.md): building, testing, trying changes on a kiosk
 - [CLAUDE.md](https://github.com/EsoterikStare/slate/blob/main/CLAUDE.md): commands, privacy rules and testing conventions
 - [PLANNING.md](https://github.com/EsoterikStare/slate/blob/main/PLANNING.md): every design decision and why

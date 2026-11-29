@@ -33,7 +33,14 @@ The button opens the right screen in your Home Assistant. Or by hand:
   `https://github.com/EsoterikStare/slate` with type *Dashboard*.
 
 Then open **Slate** and install (*Download*). The dashboard resource is added
-for you. Reload your browser afterwards.
+for you (at `/local/community/slate/slate.js`, or HACS's
+`/hacsfiles/slate/slate.js`). Reload your browser afterwards.
+
+Without HACS or the Marketplace: download `slate.js` from the latest
+[release](https://github.com/EsoterikStare/slate/releases), copy it to
+`/config/www/slate/`, and add a dashboard resource (Settings → Dashboards →
+⋮ → Resources) of type *JavaScript module* pointing at
+`/local/slate/slate.js`. Use one way or the other, never both.
 
 **Check:** open your browser's developer console (F12) on any Home Assistant
 page. You should see a line like `SLATE 0.1.0-alpha.4`.
@@ -159,7 +166,7 @@ black.
 
 **Check:** the dashboard shows the clock, weather and your events. If a card
 shows a red error box instead, its message says which setting is wrong (see
-[Troubleshooting](#troubleshooting)).
+[Troubleshooting](troubleshooting.md)).
 
 Make it look right on your actual screen later, in step 8. Sizes follow the
 window, so a laptop preview looks different from a portrait monitor.
@@ -291,8 +298,8 @@ noted.
 
 - **Everything too small or large:** `scale: 1.2` (or `0.9`).
 - **One thing too small or large:** each card takes `scale:` and `text:`, e.g.
-  under the calendar `text: { event_title: 1.2 }`. The README lists every
-  [text role](../README.md#text-sizes).
+  under the calendar `text: { event_title: 1.2 }`. The configuration reference lists every
+  [text role](configuration.md#text-sizes-scale-and-text).
 - **Monitor cuts off the edges:** `inset: { left: 8, right: 8 }` (pixels).
   Only the content moves in; the photo still fills the screen.
 - **Text hard to read on bright photos:** raise `scrim` (default `0.2`, up to
@@ -310,7 +317,8 @@ noted.
 - **Calendar look:** `first_day: monday`, `time_format: 24`, `past_events:
   hide`, `title_lines: 1`, `today_color`.
 
-The [README](../README.md#dashboard) has a fuller example.
+The [configuration reference](configuration.md) lists every option and has a
+fuller example.
 
 ## Updating
 
@@ -325,38 +333,5 @@ off, add `reload_on_update: false` under `type: custom:slate-layout`.
 
 ## Troubleshooting
 
-**A card shows a red error box.** The message names the setting; common ones:
-
-| Message | Fix |
-| --- | --- |
-| `` `calendars` must list at least one calendar entity `` | Add `calendars:` under the calendar card |
-| `"…" is not a calendar entity` | Entity IDs there must start with `calendar.` |
-| `` background: set exactly one of `entity`, `url`, or `urls` `` | Use only one way of choosing photos |
-| `Custom element doesn't exist: slate-…` | Slate isn't loaded: reinstall (step 1) and reload the browser |
-
-**A calendar event is missing or late.** See step 5. Also check the
-event appears in Home Assistant's own Calendar page; if not, the problem is
-the integration, not Slate.
-
-**The kiosk shows a login page.** Usually the Pi's address changed (check the
-DHCP reservation), or Home Assistant sits behind a reverse proxy, so it sees
-the proxy's address instead of the Pi's. Connect the Pi to Home Assistant
-directly.
-
-**The kiosk says "connection lost" and stays that way.** Slate reloads the
-page after 5 minutes without a connection (`reload_after`, in seconds). If it
-doesn't recover, Home Assistant itself is probably down.
-
-**"Forecast unavailable" where the forecast should be.** Home Assistant
-refused the forecast, usually because it was still starting up. Slate tries
-again by itself (after 30 seconds, then less often, up to every 5 minutes).
-If it never comes back, check the weather integration under Settings →
-Devices & services.
-
-**The kiosk still shows the old version after updating.** Give it 15
-minutes. Slate reloads only once per new version, so if the reload didn't
-bring the new version (an old copy stuck in the browser's cache), it stays
-put rather than reloading over and over; restart the Pi.
-
-**Animations are choppy in Firefox.** A known Firefox limitation with slowly
-sliding layers; Chromium (which the kiosk uses) is smooth.
+See [troubleshooting.md](troubleshooting.md). Every option is listed in the
+[configuration reference](configuration.md).
