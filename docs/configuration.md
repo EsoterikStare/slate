@@ -1,8 +1,9 @@
 # Configuring Slate
 
-Every option of every card, with its default. Defaults are what applies when
-an option is left out, so a working dashboard needs very little; see the
-[setup guide](setup.md#3-create-the-dashboard) for the smallest one.
+Below, you'll find every option of every card, with its default. Defaults
+are what applies when an option is left out, so a working dashboard needs
+very little; see the [setup guide](setup.md#3-create-the-dashboard) for
+the smallest one.
 
 Checked against the source (`src/cards/*.ts`, `src/calendar/config.ts`,
 `src/background/sources.ts`). If this page and the source disagree, the
