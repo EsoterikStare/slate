@@ -104,7 +104,12 @@ views:
 
 Weather icons: Slate's own, redrawn from
 [Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius (MIT
-licence, see `src/icons/METEOCONS-LICENSE.txt`). Screenshots show made-up
-calendars.
+licence, see `src/icons/METEOCONS-LICENSE.txt`).
+
+Screenshots show made-up calendars over photos from
+[Unsplash](https://unsplash.com) by
+[Massimiliano Morosinotto](https://unsplash.com/@therawhunter),
+[Zhi Xuan Hew](https://unsplash.com/@zhixuanhew) and
+[David Becker](https://unsplash.com/@beckerworks).
 
 Licence: [MIT](LICENSE).
