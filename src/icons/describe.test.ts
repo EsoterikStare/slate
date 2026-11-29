@@ -9,14 +9,19 @@ describe('resolveIcon', () => {
     expect(resolveIcon({ sky: 'cloudy', night: true })).toBe('cloudy');
   });
 
+  it('shows a storm the same day and night: no sun or moon behind a thundercloud', () => {
+    expect(resolveIcon({ thunder: true, night: true })).toBe('thunderstorms');
+    expect(resolveIcon({ thunder: true, precipitation: 'rain', night: true })).toBe('thunderstorms-rain');
+  });
+
   it('tells rain intensities apart', () => {
     expect(resolveIcon({ precipitation: 'rain' })).toBe('rain');
     expect(resolveIcon({ precipitation: 'rain', intensity: 'heavy' })).toBe('heavy-rain');
   });
 
   it('puts what matters most first: thunder, precipitation, visibility, wind, then clouds', () => {
-    expect(resolveIcon({ thunder: true, precipitation: 'snow', sky: 'cloudy', night: true })).toBe('thunderstorms-night-rain');
-    expect(resolveIcon({ thunder: true })).toBe('thunderstorms-day');
+    expect(resolveIcon({ thunder: true, precipitation: 'snow', sky: 'cloudy' })).toBe('thunderstorms-rain');
+    expect(resolveIcon({ thunder: true })).toBe('thunderstorms');
     expect(resolveIcon({ precipitation: 'snow', obscuration: 'fog', wind: true })).toBe('snow');
     expect(resolveIcon({ obscuration: 'fog', wind: true, sky: 'cloudy' })).toBe('fog-day');
     expect(resolveIcon({ wind: true, sky: 'cloudy' })).toBe('wind');

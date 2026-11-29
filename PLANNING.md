@@ -238,6 +238,12 @@ config-template-card) whose styling and portrait scaling couldn't be fixed well.
     fog), so any service works now and its icons sharpen as artwork is
     added (drizzle as thin lines, showers, light/heavy snow, haze, smoke,
     dust, tornado, …), without changing callers.
+  - **Thunderstorms have no sun or moon (decided 2026-11-29).** Meteocons
+    has day and night thunderstorm icons with the sun or moon peeking out,
+    and the rebuild copied them. HA's `lightning` and `lightning-rainy`
+    just mean a storm, and a thundercloud hides the sky, so the two icons
+    (`thunderstorms`, `thunderstorms-rain`) are a storm cloud and bolt, the
+    same day and night.
   - `<slate-weather-icon>` takes an `icon` name or a `description`; it no
     longer knows about HA. The weather card resolves the name itself
     (a string, so re-renders don't hand the icon a new object each time).
