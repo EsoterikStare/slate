@@ -464,16 +464,19 @@ cards:
   tag on a regular release is fine. Once a regular release exists,
   pre-releases can be used for opt-in testing builds on top of it. Exposure
   stays limited while Slate isn't in the catalog.
-- **To release:** bump `version` in `package.json`, merge to `main`, then
+- **To release:** bump `version` in `package.json` in a pull request, merge it, then
   publish a GitHub release tagged `v<version>` on `main` (a regular release;
   use *pre-release* only for opt-in test builds). `.github/workflows/release.yml` builds and attaches
   `slate.js`, which HACS downloads (`dist/` is git-ignored, so HACS uses
   the release asset). The bundle prints its version to the console on load.
 - `.github/workflows/validate.yml` runs HACS's validation (`hacs/action`,
-  category `plugin`). The `images` check is ignored until the README has
-  screenshots. It's advisory (`continue-on-error`) until a run passes with
-  a regular release and the repo's topics in place. Then remove
-  `continue-on-error`.
+  category `plugin`), with nothing ignored (strict since 2026-11-29, once
+  the README had screenshots; before that it was advisory and skipped the
+  `images` check).
+- **`main` is protected (2026-11-29):** the `check` (CI) and
+  `validate-hacs` checks must pass before anything reaches `main`, for
+  admins too, and force pushes and deletion are off. So every change,
+  release version bumps included, goes through a pull request.
 - **Later, the HACS default store:** README screenshots, a full release (not a
   pre-release), validation passing with nothing ignored, then a PR adding the
   repo to the `plugin` list in `hacs/default`. Reviews can take months.
