@@ -1,8 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createFakeHass, type FakeHassOptions } from '../ha/fake-hass';
 import type { ForecastEntry } from '../weather/forecast';
-import './slate-weather';
-import type { SlateWeather, SlateWeatherConfig } from './slate-weather';
+import { SlateWeather, type SlateWeatherConfig } from './slate-weather';
 
 const NOW = new Date(2026, 9, 18, 10, 0); // Sunday
 const day = (d: number, condition: string, hi: number, lo: number, pop?: number): ForecastEntry => ({
@@ -174,6 +173,39 @@ describe('slate-weather', () => {
     expect(text($('.forecast-error'))).toBe('Forecast unavailable');
     expect(text($('.temperature'))).toBe('72°');
     warn.mockRestore();
+  });
+
+  it('retries a refused forecast subscription, so it recovers once HA has finished starting', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const delays = SlateWeather.forecastRetryMs;
+    SlateWeather.forecastRetryMs = [5];
+    try {
+      // Right after an HA restart the weather integration may not be loaded yet.
+      const forecasts: Record<string, ForecastEntry[]> = {};
+      await mount({}, { forecasts });
+      expect(text($('.forecast-error'))).toBe('Forecast unavailable');
+
+      forecasts['weather.forecast_home'] = forecast;
+      await new Promise((r) => setTimeout(r, 30));
+      await settle();
+      expect($('.forecast-error')).toBeNull();
+      expect(text($('.high-low'))).toBe('H 78° · L 55°');
+    } finally {
+      SlateWeather.forecastRetryMs = delays;
+      warn.mockRestore();
+    }
+  });
+
+  it('subscribes afresh when HA reconnects, showing the last forecast meanwhile', async () => {
+    const { hass } = await mount();
+    el!.hass = { ...hass, connected: false };
+    await settle();
+    expect(text($('.high-low'))).toBe('H 78° · L 55°');
+
+    el!.hass = { ...hass, connected: true };
+    await settle();
+    expect(hass.subscriptions.map((s) => s.active)).toEqual([false, true]);
+    expect(text($('.high-low'))).toBe('H 78° · L 55°');
   });
 
   it('reports a missing entity instead of crashing', async () => {

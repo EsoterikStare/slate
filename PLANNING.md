@@ -247,6 +247,13 @@ config-template-card) whose styling and portrait scaling couldn't be fixed well.
 - **One card, two placements:** `show: current | forecast | both`, so
   slate-layout can put current conditions beside the clock and the forecast
   strip full-width underneath.
+- **Forecast subscription recovery (decided 2026-11-29):** HA refuses
+  `weather/subscribe_forecast` while the weather integration is still
+  loading after a restart. The card used to subscribe once and give up, so
+  a kiosk that reloaded mid-restart showed "Forecast unavailable" (and no
+  high/low) until rebooted. It now retries after 30 s, 1, 2, then every
+  5 min, keeps showing the last forecast meanwhile, and subscribes afresh
+  whenever `hass.connected` goes from false back to true.
 - Night icons for current conditions follow `sun.sun` (configurable via
   `sun_entity`). Forecast days always use day icons.
 

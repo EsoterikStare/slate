@@ -343,6 +343,12 @@ directly.
 page after 5 minutes without a connection (`reload_after`, in seconds). If it
 doesn't recover, Home Assistant itself is probably down.
 
+**"Forecast unavailable" where the forecast should be.** Home Assistant
+refused the forecast, usually because it was still starting up. Slate tries
+again by itself (after 30 seconds, then less often, up to every 5 minutes).
+If it never comes back, check the weather integration under Settings →
+Devices & services.
+
 **The kiosk still shows the old version after updating.** Restart the Pi.
 
 **Animations are choppy in Firefox.** A known Firefox limitation with slowly

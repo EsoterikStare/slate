@@ -340,6 +340,7 @@ Cards show these in a red error card when their config is invalid.
 | Kiosk shows a login page | Pi's IP changed (no DHCP reservation), reverse proxy, or the `trusted_networks` block not loaded (no restart, or a duplicate `homeassistant:` key) |
 | Kiosk stuck on "connection lost" | Slate reloads the page after `reload_after` seconds disconnected. If that doesn't help, HA itself is down or unreachable |
 | Old version after an update | Browser cache; reload the page (on the kiosk, reboot the Pi). Check the console's `SLATE <version>` line |
+| "Forecast unavailable" | HA refused `weather/subscribe_forecast`, typically while starting (integration not loaded yet). Slate retries after 30 s, 1, 2, then every 5 min, and shows the last forecast it had meanwhile. Persisting: check the weather integration, and that the entity supports daily forecasts (`weather.get_forecasts`, `type: daily`) |
 | Forecast row missing | It's `collapsible` and the calendar needed the room. Fewer `weeks`, smaller `scale`, or `collapsible: false` |
 | "+N more" on many days | Not enough height; lower `weeks` or text sizes, or `title_lines: 1` |
 | Choppy icon animation in Firefox | Known Firefox limitation; Chromium (the kiosk browser) is smooth |

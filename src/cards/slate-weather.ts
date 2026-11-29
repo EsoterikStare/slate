@@ -70,7 +70,15 @@ export class SlateWeather extends LitElement {
   private _vars: Record<string, string> = {};
   private _unsub?: Promise<() => Promise<void>>;
   private _subscribedTo = '';
+  /** Entity the current `_forecast` belongs to; kept across resubscribes. */
+  private _forecastFor = '';
+  private _failures = 0;
+  private _retry?: ReturnType<typeof setTimeout>;
+  private _wasConnected = true;
   private _clock?: ReturnType<typeof setInterval>;
+
+  /** Waits between attempts after HA refuses the forecast subscription; the last repeats. */
+  static forecastRetryMs = [30_000, 60_000, 120_000, 300_000];
 
   constructor() {
     super();
@@ -117,21 +125,48 @@ export class SlateWeather extends LitElement {
     // Both views need the daily forecast: the strip, and today's high/low.
     const entity = this._config?.entity;
     if (!entity || !this.hass || !this.isConnected) return;
-    if (this._subscribedTo === entity) return;
+    // Subscribe afresh once the connection is back rather than trusting the
+    // old subscription to have survived HA restarting.
+    const connected = this.hass.connected !== false;
+    const reconnected = connected && !this._wasConnected;
+    this._wasConnected = connected;
+    if (!connected || (this._subscribedTo === entity && !reconnected)) return;
+    this._subscribe(entity);
+  }
+
+  private _subscribe(entity: string): void {
     this._unsubscribe();
+    if (entity !== this._forecastFor) {
+      this._forecastFor = entity;
+      this._forecast = undefined;
+      this._forecastError = false;
+      this._failures = 0;
+    }
     this._subscribedTo = entity;
-    this._forecast = undefined;
-    this._forecastError = false;
-    const hass = this.hass;
-    this._unsub = hass.connection.subscribeMessage<ForecastMessage>(
+    const pending = this.hass!.connection.subscribeMessage<ForecastMessage>(
       (msg) => {
         this._forecast = msg.forecast ?? [];
+        this._forecastError = false;
+        this._failures = 0;
       },
       { type: 'weather/subscribe_forecast', forecast_type: 'daily', entity_id: entity },
     );
-    this._unsub.catch((err: unknown) => {
+    this._unsub = pending;
+    pending.catch((err: unknown) => {
+      if (this._unsub !== pending) return; // replaced or removed meanwhile
       console.warn('slate-weather: forecast subscription failed', err);
-      this._forecastError = true;
+      this._unsub = undefined;
+      // Keep showing the last forecast, if any. HA refuses while it's still
+      // starting (the weather integration not loaded yet), so try again.
+      this._forecastError = !this._forecast;
+      const delays = SlateWeather.forecastRetryMs;
+      this._retry = setTimeout(
+        () => {
+          this._retry = undefined;
+          if (this.isConnected && this.hass?.connected !== false) this._subscribe(entity);
+        },
+        delays[Math.min(this._failures++, delays.length - 1)],
+      );
     });
   }
 
@@ -139,6 +174,8 @@ export class SlateWeather extends LitElement {
     const pending = this._unsub;
     this._unsub = undefined;
     this._subscribedTo = '';
+    clearTimeout(this._retry);
+    this._retry = undefined;
     pending?.then((unsub) => unsub()).catch(() => {});
   }
 
