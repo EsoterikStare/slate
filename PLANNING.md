@@ -324,6 +324,18 @@ config-template-card) whose styling and portrait scaling couldn't be fixed well.
 - **Watchdog:** slate-layout reloads the page once HA's `hass.connected` has
   been false for `reload_after` seconds (default 300, `false` disables),
   counted from the first disconnect.
+- **Reload on update (decided 2026-11-29):** the Marketplace replaces
+  `slate.js` on disk, but an open page keeps running the old copy, and the
+  kiosk needed a restart after every release. slate-layout now fetches its
+  own file (`import.meta.url` minus the `?v=` stamp, `cache: no-store`)
+  every 15 minutes and when the HA connection comes back, reads the version
+  marked inside (`slate-version:<v>;`, `src/layout/update-check.ts`), and
+  reloads if it differs from the running one. The reload picks up HA's new
+  resource stamp. It reloads at most once per version (remembered in
+  sessionStorage), so a cache that keeps serving the old copy can't loop.
+  `reload_on_update: false` turns it off. Rejected: Browser Mod (another
+  integration just for this) and a nightly browser restart on the Pi
+  (updates wait a day, and it restarts daily for nothing).
 - HA's header and sidebar are hidden by the Kiosk Mode HACS add-on, which is
   already installed.
 

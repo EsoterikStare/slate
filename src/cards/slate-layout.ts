@@ -8,8 +8,9 @@
 //   floating          the photo fills the whole screen and the calendar is a
 //                     translucent card floating over it.
 // How the height is shared when it runs short is planScreen().
-// Also handles night dimming and a reload watchdog for a dropped HA
-// connection, since nobody is there to press F5.
+// Also handles night dimming, a reload watchdog for a dropped HA
+// connection, and reloading when Slate itself is updated, since nobody is
+// there to press F5.
 
 import { css, html, LitElement, nothing, type PropertyValues } from 'lit';
 import { classMap } from 'lit/directives/class-map.js';
@@ -24,6 +25,7 @@ import { scrimBackground } from '../layout/scrim';
 import { iconGlowBackground, type IconGlowConfig } from '../icons/glow';
 import type { InsetConfig } from '../layout/inset';
 import { resolveInset } from '../layout/inset';
+import { bundleUrl, bundleVersion, RUNNING_VERSION, shouldReload } from '../layout/update-check';
 import './slate-background';
 import type { SlateBackground } from './slate-background';
 
@@ -71,6 +73,8 @@ export interface SlateLayoutConfig {
   night?: { start: string; end: string; brightness?: number };
   /** Reload the page after the HA connection has been down this many seconds. `false` disables. */
   reload_after?: number | false;
+  /** Reload the page when a new version of Slate has been installed (default on). */
+  reload_on_update?: boolean;
   top?: (LayoutRow | CardConfig[])[];
   bottom?: CardConfig;
 }
@@ -111,6 +115,27 @@ async function createCard(config: CardConfig): Promise<CardElement> {
 
 const toRow = (r: LayoutRow | CardConfig[]): LayoutRow => (Array.isArray(r) ? { cards: r } : r);
 
+const UPDATE_CHECK_MS = 15 * 60_000;
+
+// Remembers, across the reload, which version the page reloaded for, so a
+// reload that still runs the old copy doesn't reload again. Storage can be
+// unavailable (private mode); then the check just may repeat each interval.
+const RELOADED_FOR_KEY = 'slate-reloaded-for';
+function readReloadedFor(): string | null {
+  try {
+    return sessionStorage.getItem(RELOADED_FOR_KEY);
+  } catch {
+    return null;
+  }
+}
+function writeReloadedFor(version: string): void {
+  try {
+    sessionStorage.setItem(RELOADED_FOR_KEY, version);
+  } catch {
+    // see above
+  }
+}
+
 export class SlateLayout extends LitElement {
   static override properties = {
     hass: { attribute: false },
@@ -140,12 +165,20 @@ export class SlateLayout extends LitElement {
   measure?: () => LayoutMeasurement;
   /** How the watchdog reloads; replaceable in tests. */
   reloadPage: () => void = () => location.reload();
+  /** Fetches the installed copy of this bundle, bypassing the cache; replaceable in tests. */
+  fetchBundle: () => Promise<string> = async () => {
+    const res = await fetch(bundleUrl(import.meta.url), { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.text();
+  };
 
   private _build = 0;
   private _resize?: ResizeObserver;
   private _observed = new WeakSet<Element>();
   private _clock?: ReturnType<typeof setInterval>;
   private _watchdog?: ReturnType<typeof setTimeout>;
+  private _updateCheck?: ReturnType<typeof setInterval>;
+  private _wasConnected = true;
 
   constructor() {
     super();
@@ -225,6 +258,7 @@ export class SlateLayout extends LitElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this._clock = setInterval(() => this._checkNight(), 30_000);
+    this._updateCheck = setInterval(() => void this.checkForUpdate(), UPDATE_CHECK_MS);
     this._checkNight();
     this.addEventListener('slate-natural-height', this._relayout);
   }
@@ -232,6 +266,7 @@ export class SlateLayout extends LitElement {
   override disconnectedCallback(): void {
     super.disconnectedCallback();
     clearInterval(this._clock);
+    clearInterval(this._updateCheck);
     clearTimeout(this._watchdog);
     this._watchdog = undefined;
     this._resize?.disconnect();
@@ -246,7 +281,32 @@ export class SlateLayout extends LitElement {
 
   protected override willUpdate(changed: PropertyValues<this>): void {
     if (changed.has('hass') || changed.has('_night')) this._passHass();
-    if (changed.has('hass')) this._updateWatchdog();
+    if (changed.has('hass')) {
+      this._updateWatchdog();
+      // HA restarts for its own updates; check ours as soon as it's back.
+      const connected = this.hass?.connected !== false;
+      if (connected && !this._wasConnected) void this.checkForUpdate();
+      this._wasConnected = connected;
+    }
+  }
+
+  /**
+   * Reloads the page when the installed slate.js holds a different version
+   * than the one running (see ../layout/update-check.ts). Runs every
+   * UPDATE_CHECK_MS and when the HA connection comes back.
+   */
+  async checkForUpdate(): Promise<void> {
+    if (this._config?.reload_on_update === false) return;
+    let installed: string | undefined;
+    try {
+      installed = bundleVersion(await this.fetchBundle());
+    } catch {
+      return; // HA unreachable or the file moved; try again next time
+    }
+    if (!shouldReload(RUNNING_VERSION, installed, readReloadedFor())) return;
+    console.info(`slate-layout: Slate ${installed} is installed (running ${RUNNING_VERSION}); reloading`);
+    writeReloadedFor(installed!);
+    this.reloadPage();
   }
 
   /**

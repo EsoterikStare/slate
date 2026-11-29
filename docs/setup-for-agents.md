@@ -247,6 +247,7 @@ Defaults are what applies when an option is left out.
 | `icon_shadow` | `true` \| `false` \| `{ radius, opacity }` | `true` | Glow behind weather icons. `radius`: fraction of icon width, 0.1–1, default 0.65. `opacity`: centre darkness 0–1, default 0.22; always fades to 0 at the radius |
 | `night` | `{ start, end, brightness }` | none | `"HH:MM"` strings; `brightness` 0–1, default `0.3`. Animations pause while dimmed |
 | `reload_after` | seconds \| `false` | `300` | Reloads the page after HA's connection has been down this long |
+| `reload_on_update` | boolean | `true` | Every 15 min and on reconnect, fetches its own `slate.js` and reloads the page if the file holds a different version. Once per version, so a cache that keeps the old copy can't cause a reload loop. From 0.1.0-alpha.5 |
 
 ### `background` (under the layout, or `custom:slate-background`)
 
@@ -339,7 +340,7 @@ Cards show these in a red error card when their config is invalid.
 | Event missing or late | Check HA's own Calendar panel. Missing there: integration problem or not yet fetched (step 5). Present there: wait `refresh_interval`, or reload |
 | Kiosk shows a login page | Pi's IP changed (no DHCP reservation), reverse proxy, or the `trusted_networks` block not loaded (no restart, or a duplicate `homeassistant:` key) |
 | Kiosk stuck on "connection lost" | Slate reloads the page after `reload_after` seconds disconnected. If that doesn't help, HA itself is down or unreachable |
-| Old version after an update | Browser cache; reload the page (on the kiosk, reboot the Pi). Check the console's `SLATE <version>` line |
+| Old version after an update | From alpha.5, `slate-layout` reloads within 15 min of an update. Still old after that: the browser served a cached copy and Slate won't retry that version; reload by hand (on the kiosk, reboot the Pi). Check the console's `SLATE <version>` line |
 | "Forecast unavailable" | HA refused `weather/subscribe_forecast`, typically while starting (integration not loaded yet). Slate retries after 30 s, 1, 2, then every 5 min, and shows the last forecast it had meanwhile. Persisting: check the weather integration, and that the entity supports daily forecasts (`weather.get_forecasts`, `type: daily`) |
 | Forecast row missing | It's `collapsible` and the calendar needed the room. Fewer `weeks`, smaller `scale`, or `collapsible: false` |
 | "+N more" on many days | Not enough height; lower `weeks` or text sizes, or `title_lines: 1` |

@@ -40,8 +40,10 @@ open **Slate**, and install.
 
 Either way, the dashboard resource is added for you, at
 `/local/community/slate/slate.js` (or HACS's `/hacsfiles/slate/slate.js`), and
-new releases are offered as updates. After updating, reload the browser
-showing the dashboard (on the kiosk, reload the page) to load the new version.
+new releases are offered as updates. After an update, `slate-layout`
+reloads its page by itself within 15 minutes (from 0.1.0-alpha.5 on;
+`reload_on_update: false` turns that off). Other dashboards using Slate's
+cards pick it up the next time they're reloaded.
 
 The browser console prints the running version (`SLATE 0.1.0-alpha.1`) on
 load, which is handy for checking what the kiosk is actually running.
@@ -72,6 +74,7 @@ views:
           end: "06:00"
           brightness: 0.3
         reload_after: 300              # seconds offline before reloading the page
+        reload_on_update: true         # reload when a new Slate version is installed
         gap: 24                        # px between the weather and the calendar
         bottom_style: docked           # or floating: translucent card over a full-screen photo
         inset: { left: 8, right: 8 }   # move content in from the edges (cropping monitors); backgrounds stay full-bleed

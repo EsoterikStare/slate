@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createFakeHass } from '../ha/fake-hass';
 import type { HomeAssistant } from '../ha/types';
 import { iconGlowBackground } from '../icons/glow';
+import { VERSION_TAG } from '../layout/update-check';
 import './slate-calendar';
 import './slate-clock';
 import './slate-layout';
@@ -44,6 +45,8 @@ async function mount(cfg = config(), h: HomeAssistant = hass) {
   measured = { width: 1080, height: 1888, rowHeights: [300, 200], rowGap: 16, bottomNatural: 900 };
   el.measure = () => measured;
   el.reloadPage = vi.fn();
+  // The installed slate.js, as the update check fetches it: the running version unless a test says otherwise.
+  el.fetchBundle = vi.fn(async () => VERSION_TAG);
   el.setConfig(cfg);
   el.hass = h;
   document.body.append(el);
@@ -64,6 +67,7 @@ afterEach(() => {
   el?.remove();
   el = undefined;
   vi.useRealTimers();
+  sessionStorage.clear();
 });
 
 describe('slate-layout', () => {
@@ -306,6 +310,68 @@ describe('slate-layout', () => {
       el!.hass = { ...hass, connected: false };
       await settle();
       vi.advanceTimersByTime(3_600_000);
+      expect(el!.reloadPage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('reload on update', () => {
+    const installed = (version: string) => async () => `/* bundle */ const t = "slate-version:${version};";`;
+
+    it('reloads within 15 minutes of a new version being installed', async () => {
+      vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+      await mount();
+      await vi.advanceTimersByTimeAsync(15 * 60_000);
+      expect(el!.reloadPage).not.toHaveBeenCalled(); // same version on disk
+
+      el!.fetchBundle = installed('99.0.0');
+      await vi.advanceTimersByTimeAsync(15 * 60_000);
+      expect(el!.reloadPage).toHaveBeenCalledTimes(1);
+    });
+
+    it('checks as soon as the HA connection comes back', async () => {
+      await mount();
+      el!.fetchBundle = installed('99.0.0');
+      el!.hass = { ...hass, connected: false };
+      await settle();
+      expect(el!.reloadPage).not.toHaveBeenCalled();
+      el!.hass = { ...hass, connected: true };
+      await settle();
+      expect(el!.reloadPage).toHaveBeenCalledTimes(1);
+    });
+
+    it('reloads only once for a version, even if the reloaded page still runs the old one', async () => {
+      await mount();
+      el!.fetchBundle = installed('99.0.0');
+      await el!.checkForUpdate();
+      expect(el!.reloadPage).toHaveBeenCalledTimes(1);
+
+      // The "reloaded" page: a new element, still running RUNNING_VERSION.
+      el!.remove();
+      await mount();
+      el!.fetchBundle = installed('99.0.0');
+      await el!.checkForUpdate();
+      expect(el!.reloadPage).not.toHaveBeenCalled();
+      // A later release is still picked up.
+      el!.fetchBundle = installed('99.0.1');
+      await el!.checkForUpdate();
+      expect(el!.reloadPage).toHaveBeenCalledTimes(1);
+    });
+
+    it('stays put when the file can’t be read or has no version', async () => {
+      await mount();
+      el!.fetchBundle = async () => {
+        throw new Error('HTTP 404');
+      };
+      await el!.checkForUpdate();
+      el!.fetchBundle = async () => '<html>Not found</html>';
+      await el!.checkForUpdate();
+      expect(el!.reloadPage).not.toHaveBeenCalled();
+    });
+
+    it('can be turned off', async () => {
+      await mount(config({ reload_on_update: false }));
+      el!.fetchBundle = installed('99.0.0');
+      await el!.checkForUpdate();
       expect(el!.reloadPage).not.toHaveBeenCalled();
     });
   });

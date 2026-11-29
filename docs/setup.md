@@ -315,9 +315,13 @@ The [README](../README.md#dashboard) has a fuller example.
 ## Updating
 
 Slate shows up in HACS / the Marketplace when there's a new version. Install
-it, then reload every browser showing the dashboard. On the kiosk, the
-easiest way is to restart the Pi (`sudo reboot` over SSH). The console line
-from step 1 shows which version is running.
+it, and that's all: the dashboard notices the new version and reloads itself
+within 15 minutes, on the kiosk too. (This works from version 0.1.0-alpha.5
+on; updating *to* alpha.5 still needs one restart of the Pi.) The console
+line from step 1 shows which version is running.
+
+To update a browser straight away, reload it. To turn the automatic reload
+off, add `reload_on_update: false` under `type: custom:slate-layout`.
 
 ## Troubleshooting
 
@@ -349,7 +353,10 @@ again by itself (after 30 seconds, then less often, up to every 5 minutes).
 If it never comes back, check the weather integration under Settings →
 Devices & services.
 
-**The kiosk still shows the old version after updating.** Restart the Pi.
+**The kiosk still shows the old version after updating.** Give it 15
+minutes. Slate reloads only once per new version, so if the reload didn't
+bring the new version (an old copy stuck in the browser's cache), it stays
+put rather than reloading over and over; restart the Pi.
 
 **Animations are choppy in Firefox.** A known Firefox limitation with slowly
 sliding layers; Chromium (which the kiosk uses) is smooth.
