@@ -393,18 +393,27 @@ cards:
   trailing newline. `set_boot_cmdline` now validates (`root=` must survive)
   and has regression tests.
 
-### Setup documentation (decided 2026-10-27)
-- Two setup guides cover the same steps: `docs/setup.md` for people (UI
-  walkthroughs, a check after each step) and `docs/setup-for-agents.md` for
-  AI assistants helping someone (facts to collect, ground rules, the full
-  option reference with defaults, the exact error messages, a symptom →
-  cause table). `llms.txt` at the root points agents at it. The README
-  keeps the overview and a fuller example.
+### Documentation (decided 2026-10-27, split up 2026-11-29)
+- The README is the shop window: what Slate is, screenshots, install, a
+  minimal config, and a table of guides. Everything else lives in `docs/`,
+  one page per job, so nothing is written twice:
+  - `setup.md`: the walkthrough for people (UI steps, a check after each).
+  - `setup-for-agents.md`: the same procedure for AI assistants (ground
+    rules, facts to collect). `llms.txt` at the root points agents at it.
+  - `configuration.md`: the one reference for every option, default and
+    error message, with the full example. Both setup guides link to it.
+  - `troubleshooting.md`: symptoms and fixes.
+  - `development.md`: building, testing, trying builds on a kiosk.
 - The agent guide's ground rules: never guess entity IDs, never take secrets
   in chat, ask before changing `configuration.yaml` or restarting, verify
   each step.
-- When options, defaults or error messages change, update the agent guide's
-  reference in the same change.
+- When options, defaults or error messages change, update
+  `docs/configuration.md` in the same change.
+- **Screenshots** (`docs/images/`) come only from Storybook stories, whose
+  calendars are made up; `pnpm screenshots` re-takes them with a headless
+  Chromium-based browser. Never a capture of a real dashboard (privacy).
+  The stories' "photos" are generated gradients, so no photo licence is
+  involved.
 
 ## Open questions
 - How time-zone and DST edge cases look in multi-day bars. Settle during
