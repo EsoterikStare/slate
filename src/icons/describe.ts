@@ -34,10 +34,8 @@ export interface WeatherDescription {
  */
 export function resolveIcon(d: WeatherDescription): IconName {
   const night = !!d.night;
-  if (d.thunder) {
-    if (d.precipitation) return night ? 'thunderstorms-night-rain' : 'thunderstorms-day-rain';
-    return night ? 'thunderstorms-night' : 'thunderstorms-day';
-  }
+  // A thundercloud hides the sky, so storms look the same day and night.
+  if (d.thunder) return d.precipitation ? 'thunderstorms-rain' : 'thunderstorms';
   switch (d.precipitation) {
     case 'rain':
     case 'drizzle':
