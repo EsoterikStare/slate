@@ -164,10 +164,8 @@ export const ICON_ART: Record<IconName, Layer[]> = {
     ...[22, 32, 42].map((x, i): Layer => ({ art: hailstone(x, FLAKE_Y[i]!), motion: 'hail', delay: [0, -0.4, -0.2][i] })),
     { art: cloud },
   ],
-  'thunderstorms-day': [...smallSun(), { art: stormCloud }, lightning()],
-  'thunderstorms-night': [smallMoonLayer(), { art: stormCloud }, lightning()],
-  'thunderstorms-day-rain': [...smallSun(), ...rain(STORM_X), { art: stormCloud }, lightning()],
-  'thunderstorms-night-rain': [smallMoonLayer(), ...rain(STORM_X), { art: stormCloud }, lightning()],
+  thunderstorms: [{ art: stormCloud }, lightning()],
+  'thunderstorms-rain': [...rain(STORM_X), { art: stormCloud }, lightning()],
   'fog-day': [
     { art: `<g transform="translate(0 -6)">${sunRays}</g>`, motion: 'spin', origin: [32, 26] },
     { art: `<g transform="translate(0 -6)">${sunCore}</g>` },

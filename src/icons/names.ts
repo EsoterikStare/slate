@@ -15,10 +15,8 @@ export const ICON_NAMES = [
   'snow',
   'sleet',
   'hail',
-  'thunderstorms-day',
-  'thunderstorms-night',
-  'thunderstorms-day-rain',
-  'thunderstorms-night-rain',
+  'thunderstorms',
+  'thunderstorms-rain',
   'wind',
   'not-available',
 ] as const;
