@@ -88,18 +88,12 @@ export const weatherEntity = (condition: string) => ({
   },
 });
 
-/** Stand-in "photos" (SVG gradients) so stories don't depend on the network. */
-export const photos = [
-  ['#5b7f63', '#2c3e30', '#8a7a55'],
-  ['#4f6d8f', '#1f2b3a', '#b0835a'],
-  ['#7a5f86', '#2a2033', '#c9a46b'],
-].map(
-  ([a, b, c]) =>
-    'data:image/svg+xml,' +
-    encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><defs><linearGradient id="g" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="0.55" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></linearGradient></defs><rect width="1080" height="1920" fill="url(#g)"/><circle cx="820" cy="420" r="160" fill="#fff" opacity="0.12"/><path d="M0 1300 L300 1000 L520 1200 L760 900 L1080 1250 L1080 1920 L0 1920Z" fill="#000" opacity="0.25"/></svg>`,
-    ),
-);
+/**
+ * Real backgrounds for the kiosk stories and the README screenshots, bundled
+ * so stories don't depend on the network: 1080×1920 crops of Unsplash photos
+ * (credits in ./photos/README.md). Story-only; never part of slate.js.
+ */
+export const photos = ['road', 'glen', 'bridge'].map((name) => new URL(`./photos/${name}.jpg`, import.meta.url).href);
 
 /** Deterministic pseudo-random numbers, so generated "photos" look the same every run. */
 function seeded(seed: number) {

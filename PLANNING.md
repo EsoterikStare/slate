@@ -412,8 +412,11 @@ cards:
 - **Screenshots** (`docs/images/`) come only from Storybook stories, whose
   calendars are made up; `pnpm screenshots` re-takes them with a headless
   Chromium-based browser. Never a capture of a real dashboard (privacy).
-  The stories' "photos" are generated gradients, so no photo licence is
-  involved.
+  Since 2026-11-29 the kiosk stories use three real photos instead of
+  generated gradients: 1080×1920 crops from Unsplash (Unsplash License),
+  kept in `src/stories/photos/` with credits there and in the README. They
+  are story-only and never reach `slate.js`. The legibility stories keep
+  their generated sky, snow and foliage, which are deliberately harsh.
 
 ## Open questions
 - How time-zone and DST edge cases look in multi-day bars. Settle during
