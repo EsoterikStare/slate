@@ -33,6 +33,8 @@ export interface SlateCalendarConfig {
   title_lines?: number;
   /** Show the month's short name ("Nov") instead of "1" on the first of a month. */
   month_on_first?: boolean;
+  /** Which edge of an event carries its calendar's colour bar. */
+  color_bar?: 'left' | 'right';
   /** Minutes between refetches, on top of refetching whenever a calendar changes. */
   refresh_interval?: number;
   scale?: number;
@@ -52,6 +54,7 @@ export interface ResolvedCalendarConfig {
   showLegend: boolean;
   titleLines: number;
   monthOnFirst: boolean;
+  colorBar: 'left' | 'right';
   refreshMinutes: number;
   scale: number;
   text: Partial<Record<CalendarTextRole, number>>;
@@ -91,6 +94,10 @@ export function resolveConfig(config: SlateCalendarConfig): ResolvedCalendarConf
   }
   const titleLines = config.title_lines ?? 2;
   if (![1, 2, 3].includes(titleLines)) throw new Error('slate-calendar: `title_lines` must be 1, 2 or 3');
+  const colorBar = config.color_bar ?? 'left';
+  if (colorBar !== 'left' && colorBar !== 'right') {
+    throw new Error('slate-calendar: `color_bar` must be left or right');
+  }
   return {
     calendars,
     weeks,
@@ -102,6 +109,7 @@ export function resolveConfig(config: SlateCalendarConfig): ResolvedCalendarConf
     showLegend: config.show_legend ?? true,
     titleLines,
     monthOnFirst: config.month_on_first ?? true,
+    colorBar,
     refreshMinutes: Math.max(1, config.refresh_interval ?? 5),
     scale: config.scale ?? 1,
     text: config.text ?? {},

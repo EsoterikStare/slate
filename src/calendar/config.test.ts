@@ -16,6 +16,7 @@ describe('resolveConfig', () => {
       showLegend: true,
       titleLines: 2,
       monthOnFirst: true,
+      colorBar: 'left',
     });
   });
 
@@ -37,6 +38,7 @@ describe('resolveConfig', () => {
     [{ calendars: ['calendar.a'], weeks: 2.5 }, /weeks/],
     [{ calendars: ['calendar.a'], first_day: 'friday' }, /first_day/],
     [{ calendars: ['calendar.a'], title_lines: 0 }, /title_lines/],
+    [{ calendars: ['calendar.a'], color_bar: 'top' }, /color_bar/],
   ])('rejects %j', (bad, message) => {
     expect(() => resolveConfig({ ...base, ...(bad as object) } as never)).toThrow(message);
   });
