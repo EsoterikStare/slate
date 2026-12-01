@@ -18,6 +18,8 @@ export interface CalendarSource {
   color?: string;
 }
 
+export type BarSide = 'left' | 'right';
+
 /** The card's YAML, as the user writes it. */
 export interface SlateCalendarConfig {
   type: string;
@@ -34,7 +36,7 @@ export interface SlateCalendarConfig {
   /** Show the month's short name ("Nov") instead of "1" on the first of a month. */
   month_on_first?: boolean;
   /** Which edge of an event carries its calendar's colour bar. */
-  color_bar?: 'left' | 'right';
+  color_bar?: BarSide | { events?: BarSide; all_day?: BarSide };
   /** Minutes between refetches, on top of refetching whenever a calendar changes. */
   refresh_interval?: number;
   scale?: number;
@@ -54,7 +56,8 @@ export interface ResolvedCalendarConfig {
   showLegend: boolean;
   titleLines: number;
   monthOnFirst: boolean;
-  colorBar: 'left' | 'right';
+  /** Side of the colour bar on timed events and on all-day bars. */
+  colorBar: { events: BarSide; allDay: BarSide };
   refreshMinutes: number;
   scale: number;
   text: Partial<Record<CalendarTextRole, number>>;
@@ -94,8 +97,13 @@ export function resolveConfig(config: SlateCalendarConfig): ResolvedCalendarConf
   }
   const titleLines = config.title_lines ?? 2;
   if (![1, 2, 3].includes(titleLines)) throw new Error('slate-calendar: `title_lines` must be 1, 2 or 3');
-  const colorBar = config.color_bar ?? 'left';
-  if (colorBar !== 'left' && colorBar !== 'right') {
+  // One side for everything, or one each for timed events and all-day bars.
+  const bar = config.color_bar ?? 'left';
+  const colorBar =
+    typeof bar === 'object' && bar !== null
+      ? { events: bar.events ?? 'left', allDay: bar.all_day ?? 'left' }
+      : { events: bar, allDay: bar };
+  if (![colorBar.events, colorBar.allDay].every((side) => side === 'left' || side === 'right')) {
     throw new Error('slate-calendar: `color_bar` must be left or right');
   }
   return {

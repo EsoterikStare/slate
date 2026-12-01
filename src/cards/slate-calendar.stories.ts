@@ -16,6 +16,7 @@ interface Args {
   min_events_per_day: number;
   past_events: 'dim' | 'hide';
   color_bar: 'left' | 'right';
+  all_day_color_bar: 'left' | 'right';
   relative_day_names: boolean;
   /** Height the calendar may use, as slate-layout would set it. 0 = unlimited. */
   availableHeight: number;
@@ -32,6 +33,7 @@ const meta: Meta<Args> = {
     min_events_per_day: { control: { type: 'range', min: 0, max: 5 } },
     past_events: { control: 'inline-radio', options: ['dim', 'hide'] },
     color_bar: { control: 'inline-radio', options: ['left', 'right'] },
+    all_day_color_bar: { control: 'inline-radio', options: ['left', 'right'] },
     availableHeight: { control: { type: 'range', min: 0, max: 1900, step: 10 } },
   },
   args: {
@@ -42,6 +44,7 @@ const meta: Meta<Args> = {
     min_events_per_day: 2,
     past_events: 'dim',
     color_bar: 'left',
+    all_day_color_bar: 'left',
     relative_day_names: false,
     availableHeight: 0,
   },
@@ -54,7 +57,7 @@ const meta: Meta<Args> = {
       text: { event_title: args.event_title },
       min_events_per_day: args.min_events_per_day,
       past_events: args.past_events,
-      color_bar: args.color_bar,
+      color_bar: { events: args.color_bar, all_day: args.all_day_color_bar },
       relative_day_names: args.relative_day_names,
     };
     // A fresh element per render so setConfig() sees every arg change.

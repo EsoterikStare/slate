@@ -158,9 +158,13 @@ describe('slate-calendar', () => {
   });
 
   it('puts the colour bar on the left unless color_bar says right', async () => {
-    const card = (el: SlateCalendar) => $$(el, '.card')[0]!;
-    expect(card((await mount({})).el).classList.contains('bar-right')).toBe(false);
-    expect(card((await mount({}, { color_bar: 'right' })).el).classList.contains('bar-right')).toBe(true);
+    const sides = async (color_bar?: SlateCalendarConfig['color_bar']) => {
+      const classes = $$((await mount({}, { color_bar })).el, '.card')[0]!.classList;
+      return [classes.contains('events-right'), classes.contains('all-day-right')];
+    };
+    expect(await sides()).toEqual([false, false]);
+    expect(await sides('right')).toEqual([true, true]);
+    expect(await sides({ all_day: 'right' })).toEqual([false, true]);
   });
 
   it('draws a multi-day event as one bar per row it crosses', async () => {
