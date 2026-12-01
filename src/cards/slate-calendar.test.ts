@@ -157,6 +157,16 @@ describe('slate-calendar', () => {
     expect(accent).toContain('gold');
   });
 
+  it('puts the colour bar on the left unless color_bar says right', async () => {
+    const sides = async (color_bar?: SlateCalendarConfig['color_bar']) => {
+      const classes = $$((await mount({}, { color_bar })).el, '.card')[0]!.classList;
+      return [classes.contains('events-right'), classes.contains('all-day-right')];
+    };
+    expect(await sides()).toEqual([false, false]);
+    expect(await sides('right')).toEqual([true, true]);
+    expect(await sides({ all_day: 'right' })).toEqual([false, true]);
+  });
+
   it('draws a multi-day event as one bar per row it crosses', async () => {
     const trip = ev('Camping trip', { date: '2026-10-23' }, { date: '2026-10-27' }); // Fri – Mon
     const { el } = await mount({ 'calendar.family': [trip] });

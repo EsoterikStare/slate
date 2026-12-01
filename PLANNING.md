@@ -128,7 +128,10 @@ config-template-card) whose styling and portrait scaling couldn't be fixed well.
   `relative_day_names: true` shows "Today" and "Tomorrow" instead.
 - **Legend:** coloured dots with calendar names across the top, wrapping as needed
   (7 calendars).
-- **Timed events:** a calendar-coloured bar on the left. Line 1 is a compact
+- **Timed events:** a calendar-coloured bar on the left, or on the right with
+  `color_bar: right` (decided 2026-11-30; text stays left-aligned either
+  way). One value sets timed events and all-day bars together;
+  `color_bar: { events: left, all_day: right }` sets them separately. Line 1 is a compact
   time range in muted text (`11 – 11:50a`, `6 – 10p`, `11:30a – 1p`; a 24-hour
   option gives `18 – 22`). Below it, the title wraps to at most `title_lines`
   lines (default 2, decided 2026-10-19), then ends in an ellipsis.

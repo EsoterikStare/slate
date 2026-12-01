@@ -16,7 +16,15 @@ describe('resolveConfig', () => {
       showLegend: true,
       titleLines: 2,
       monthOnFirst: true,
+      colorBar: { events: 'left', allDay: 'left' },
     });
+  });
+
+  it('takes one colour bar side for everything, or one each for timed and all-day events', () => {
+    const side = (color_bar: unknown) => resolveConfig({ ...base, calendars: ['calendar.a'], color_bar } as never).colorBar;
+    expect(side('right')).toEqual({ events: 'right', allDay: 'right' });
+    expect(side({ all_day: 'right' })).toEqual({ events: 'left', allDay: 'right' });
+    expect(side({ events: 'right', all_day: 'left' })).toEqual({ events: 'right', allDay: 'left' });
   });
 
   it('accepts bare entity strings and derives a name and color', () => {
@@ -37,6 +45,8 @@ describe('resolveConfig', () => {
     [{ calendars: ['calendar.a'], weeks: 2.5 }, /weeks/],
     [{ calendars: ['calendar.a'], first_day: 'friday' }, /first_day/],
     [{ calendars: ['calendar.a'], title_lines: 0 }, /title_lines/],
+    [{ calendars: ['calendar.a'], color_bar: 'top' }, /color_bar/],
+    [{ calendars: ['calendar.a'], color_bar: { all_day: 'top' } }, /color_bar/],
   ])('rejects %j', (bad, message) => {
     expect(() => resolveConfig({ ...base, ...(bad as object) } as never)).toThrow(message);
   });

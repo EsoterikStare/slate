@@ -122,6 +122,7 @@ Exactly one of `entity`, `url`, `urls`.
 | `min_events_per_day` | integer ≥ 0 | `2` | Collapse never goes below this; hidden events show as "+N more" |
 | `past_events` | `dim` \| `hide` | `dim` | Also applies to today's finished events |
 | `title_lines` | `1` \| `2` \| `3` | `2` | Lines before a title is cut with an ellipsis |
+| `color_bar` | `left` \| `right`, or `{ events, all_day }` | `left` | Which edge of an event carries its calendar's colour bar. One value sets both kinds; `{ events: left, all_day: right }` sets timed events and all-day bars separately (a kind left out stays `left`) |
 | `month_on_first` | boolean | `true` | Shows "Nov" instead of "1" on the 1st |
 | `relative_day_names` | boolean | `false` | "Today"/"Tomorrow" instead of weekday names |
 | `show_legend` | boolean | `true` | Calendar names with colour dots |
@@ -186,6 +187,7 @@ Cards show these in a red error card when their config is invalid.
 | `` slate-calendar: `weeks` must be a whole number ≥ 1 `` | |
 | `` slate-calendar: `first_day` must be sunday or monday `` | |
 | `` slate-calendar: `title_lines` must be 1, 2 or 3 `` | |
+| `` slate-calendar: `color_bar` must be left or right `` | |
 | `` background: set exactly one of `entity`, `url`, or `urls` `` | None or several given |
 | `` background: `urls` is empty `` | |
 | `` background: `interval` must be positive minutes `` | |

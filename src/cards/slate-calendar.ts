@@ -218,7 +218,11 @@ export class SlateCalendar extends LitElement {
 
     return html`
       <div
-        class="card"
+        class=${classMap({
+          card: true,
+          'events-right': cfg.colorBar.events === 'right',
+          'all-day-right': cfg.colorBar.allDay === 'right',
+        })}
         style=${styleMap({ ...this._scaleVars, '--today-color': cfg.todayColor, '--title-lines': String(cfg.titleLines) })}
       >
         ${cfg.showLegend ? this._renderLegend(cfg) : nothing}
@@ -482,12 +486,27 @@ export class SlateCalendar extends LitElement {
       border-top-left-radius: 0;
       border-bottom-left-radius: 0;
     }
-    .bar.cont-before::before {
-      display: none;
-    }
     .bar.cont-after {
       border-top-right-radius: 0;
       border-bottom-right-radius: 0;
+    }
+    /* A bar that runs on from (or into) another row has no colour bar on the
+       cut edge; the tint still says whose it is. */
+    .card:not(.all-day-right) .bar.cont-before::before,
+    .all-day-right .bar.cont-after::before {
+      display: none;
+    }
+    /* color_bar: right mirrors the colour bar and the padding that clears it,
+       separately for all-day bars and timed events. */
+    .all-day-right .bar {
+      padding: 0.2em 0.8em 0.2em 0.5em;
+    }
+    .events-right .event {
+      padding: 0.35em 0.7em 0.35em 0.4em;
+    }
+    .all-day-right .bar::before,
+    .events-right .event::before {
+      inset: 0 0 0 auto;
     }
     .day {
       min-width: 0;
